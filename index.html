@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفہیم القرآن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f1e1;color:#123227;padding-bottom:80px}
+header{background:#0b5c46;color:#fff;text-align:center;padding-top:10px;border-bottom:5px solid #c9a227}
+header h1{margin:4px 0;font-size:22px;color:#f4d66b}
+header svg{display:block;width:100%;max-width:520px;margin:auto;height:90px}
+main{padding:12px;max-width:520px;margin:auto}
+.card{background:#fffdf6;border:1px solid #e2d5a8;border-radius:16px 16px 10px 10px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:#5f6f68;font-size:13px}
+.red{color:#b3261e;font-weight:700}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c9bd92;border-radius:8px;font-size:16px;margin:4px 0;background:#fff;color:#123227}
+button,.btn{display:inline-block;border:0;border-radius:8px;padding:10px 13px;background:#0b5c46;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.wa{background:#1b8f4c}
+.del{background:#b3261e}
+.light{background:#e9e1c3;color:#123227}
+.full{width:100%;margin:4px 0}
+.p{background:#1b8f4c;color:#fff}
+.a{background:#b3261e;color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chips button{white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b5c46;border-top:3px solid #c9a227}
+nav button{flex:1;background:none;color:#cfe3da;padding:13px 2px;font-size:12px}
+nav button.on{color:#f4d66b}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <button id="aboutBtn" class="light" onclick="tab=6;aboutEdit=false;delId=editId=null;render()"></button>
+  <svg viewBox="0 0 300 90" preserveAspectRatio="xMidYMax meet" fill="#f6f1e1" aria-hidden="true">
+    <path d="M40 90V30h14v60zM246 90V30h14v60zM38 30q9-22 18 0zM244 30q9-22 18 0zM80 90V60h140v30zM105 60C105 38 135 30 150 14c15 16 45 24 45 46z"/>
+    <path d="M148 14V4h4v10z" fill="#f4d66b"/>
+    <path d="M138 90V76q12-18 24 0v14zM92 90V76q7-12 14 0v14zM194 90V76q7-12 14 0v14z" fill="#0b5c46"/>
+  </svg>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+const L = {
+hi:{about:"हाफ़िज़ जी के बारे में",hname:"नाम",edu:"तालीम (जैसे हिफ़्ज़, आलिम)",exp:"पढ़ाने का तजुर्बा",timing:"पढ़ाने का वक़्त",addr:"पता",contact:"संपर्क नंबर",more:"कुछ और बातें",share:"शेयर करें",src:"एक भाषा में संदेश लिखें",tr:"तीनों भाषा में बदलें",wait:"बदल रहा है…",fail:"अनुवाद नहीं हुआ। इंटरनेट देखें या बाद में कोशिश करें।",check:"मशीन अनुवाद है, भेजने से पहले पढ़ लें",first:"पहले अनुवाद वाला बटन दबाएँ",join:"दाख़िले की तारीख़",old:"बाक़ी फ़ीस ₹ (पुरानी हो तो)",nojoin:"दाख़िले की तारीख़ नहीं भरी",bell:"बच्चों की फ़ीस बाक़ी है",next:"अगली फ़ीस",ready:"तैयार संदेश (तीनों भाषा)",dua:"दुआ चुनें",whole:"पूरे बैच / ग्रुप को भेजें",notify:"संदेश",write:"सबको भेजने का संदेश लिखें",all:"सब बच्चे",go:"भेजें",sent:"भेज दिया ✓",blank:"पहले संदेश लिखें",title:"मकतब",students:"बच्चे",att:"हाज़िरी",sabaq:"सबक़",fees:"फ़ीस",settings:"सेटिंग",name:"बच्चे का नाम",father:"वालिद का नाम",phone:"WhatsApp नंबर (10 अंक)",batch:"वक़्त",fee:"महीने की फ़ीस ₹",add:"जोड़ें",save:"सेव करें",edit:"बदलें",del:"हटाएँ",sure:"क्या पक्का हटाना है?",none:"इस वक़्त में कोई बच्चा नहीं",bad:"नाम और सही 10 अंक का नंबर लिखें",p:"हाज़िर",a:"ग़ैर हाज़िर",alert:"वालिद को ख़बर दें",lesson:"आज का सबक़ (जैसे पारा 30, सूरह नास)",marks:"नंबर (10 में से)",send:"WhatsApp भेजें",due:"बाक़ी फ़ीस",month:"इस महीने की फ़ीस जोड़ें",got:"मिली रक़म ₹",paid:"जमा करें",remind:"याद दिलाएँ",lang:"भाषा",mname:"मस्जिद / मकतब का नाम",backup:"बैकअप बनाएँ",restore:"बैकअप वापस लाएँ",bhint:"यह लिखावट कॉपी करके खुद को WhatsApp पर भेज दें",salam:"अस्सलामु अलैकुम",absentMsg:"आज मकतब में ग़ैर हाज़िर है",feeMsg:"की फ़ीस बाक़ी है",attLabel:"हाज़िरी",saved:"सेव हो गया",error:"बैकअप सही नहीं है",nosave:"इस ब्राउज़र में डेटा सेव नहीं हो रहा",
+  b:["फ़ज्र","ज़ुहर","अस्र","मग़रिब","इशा"]},
+en:{about:"About Hafiz ji",hname:"Name",edu:"Education (e.g. Hifz, Alim)",exp:"Teaching experience",timing:"Class timings",addr:"Address",contact:"Contact number",more:"More about him",share:"Share",src:"Write your message in one language",tr:"Translate to 3 languages",wait:"Translating…",fail:"Translation failed. Check internet or try later.",check:"Machine translation, please read before sending",first:"Press Translate first",join:"Joining date",old:"Pending fee ₹ (if any)",nojoin:"Joining date not set",bell:"students have fees pending",next:"Next fee",ready:"Ready message (3 languages)",dua:"Choose a dua",whole:"Send to whole batch / group",notify:"Message",write:"Write the message for parents",all:"All students",go:"Send",sent:"Opened ✓",blank:"Write a message first",title:"Maktab",students:"Students",att:"Attendance",sabaq:"Sabaq",fees:"Fees",settings:"Settings",name:"Child's name",father:"Father's name",phone:"WhatsApp number (10 digits)",batch:"Time",fee:"Monthly fee ₹",add:"Add",save:"Save",edit:"Edit",del:"Delete",sure:"Delete this student?",none:"No students in this batch",bad:"Enter a name and a valid 10 digit number",p:"Present",a:"Absent",alert:"Inform parent",lesson:"Today's lesson (e.g. Para 30, Surah Nas)",marks:"Marks (out of 10)",send:"Send on WhatsApp",due:"Pending fee",month:"Add this month's fee",got:"Amount received ₹",paid:"Record",remind:"Remind",lang:"Language",mname:"Masjid / Maktab name",backup:"Make backup",restore:"Restore backup",bhint:"Copy this text and send it to yourself on WhatsApp",salam:"Assalamu Alaikum",absentMsg:"was absent from maktab today",feeMsg:"has fees pending",attLabel:"Attendance",saved:"Saved",error:"Backup is not valid",nosave:"This browser is not saving data",
+  b:["Fajr","Zuhr","Asr","Maghrib","Isha"]},
+ur:{about:"حافظ صاحب کا تعارف",hname:"نام",edu:"تعلیم (جیسے حفظ، عالم)",exp:"تدریس کا تجربہ",timing:"پڑھانے کا وقت",addr:"پتہ",contact:"رابطہ نمبر",more:"مزید تعارف",share:"شیئر کریں",src:"ایک زبان میں پیغام لکھیں",tr:"تینوں زبانوں میں ترجمہ کریں",wait:"ترجمہ ہو رہا ہے…",fail:"ترجمہ نہیں ہوا۔ انٹرنیٹ دیکھیں یا بعد میں کوشش کریں۔",check:"یہ مشینی ترجمہ ہے، بھیجنے سے پہلے پڑھ لیں",first:"پہلے ترجمہ کا بٹن دبائیں",join:"داخلے کی تاریخ",old:"باقی فیس ₹ (اگر ہو)",nojoin:"داخلے کی تاریخ درج نہیں",bell:"بچوں کی فیس باقی ہے",next:"اگلی فیس",ready:"تیار پیغام (تینوں زبانیں)",dua:"دعا منتخب کریں",whole:"پورے بیچ / گروپ کو بھیجیں",notify:"پیغام",write:"والدین کے لیے پیغام لکھیں",all:"تمام طلبہ",go:"بھیجیں",sent:"بھیج دیا ✓",blank:"پہلے پیغام لکھیں",title:"مکتب",students:"طلبہ",att:"حاضری",sabaq:"سبق",fees:"فیس",settings:"ترتیبات",name:"بچے کا نام",father:"والد کا نام",phone:"واٹس ایپ نمبر (10 ہندسے)",batch:"وقت",fee:"ماہانہ فیس ₹",add:"شامل کریں",save:"محفوظ کریں",edit:"تبدیل کریں",del:"حذف کریں",sure:"کیا واقعی حذف کرنا ہے؟",none:"اس وقت میں کوئی بچہ نہیں",bad:"نام اور درست 10 ہندسوں کا نمبر لکھیں",p:"حاضر",a:"غیر حاضر",alert:"والد کو اطلاع دیں",lesson:"آج کا سبق (جیسے پارہ 30، سورۃ الناس)",marks:"نمبر (10 میں سے)",send:"واٹس ایپ پر بھیجیں",due:"باقی فیس",month:"اس مہینے کی فیس شامل کریں",got:"وصول رقم ₹",paid:"جمع کریں",remind:"یاد دہانی",lang:"زبان",mname:"مسجد / مکتب کا نام",backup:"بیک اپ بنائیں",restore:"بیک اپ واپس لائیں",bhint:"یہ تحریر کاپی کر کے خود کو واٹس ایپ پر بھیج دیں",salam:"السلام علیکم",absentMsg:"آج مکتب سے غیر حاضر ہے",feeMsg:"کی فیس باقی ہے",attLabel:"حاضری",saved:"محفوظ ہو گیا",error:"بیک اپ درست نہیں",nosave:"اس براؤزر میں ڈیٹا محفوظ نہیں ہو رہا",
+  b:["فجر","ظہر","عصر","مغرب","عشاء"]}
+};
+
+let db = {lang:"en", name:"", list:[]};
+let storageOK = true;
+try { db = JSON.parse(localStorage.getItem("maktab")) || db; } catch(e) { storageOK = false; }
+
+let tab = 0, batch = 0, editId = null, delId = null;
+const $ = id => document.getElementById(id);
+const t = k => L[db.lang][k];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const find = id => db.list.find(s => s.id === id);
+const inBatch = () => db.list.filter(s => s.batch === batch);
+
+function store(){
+  try { localStorage.setItem("maktab", JSON.stringify(db)); storageOK = true; }
+  catch(e) { storageOK = false; }
+}
+const wa = (s, msg, label) => {
+  const text = `${t("salam")}\n${msg}\n- ${db.name || "تفہیم القرآن"}`;
+  return `<a class="btn wa" target="_blank" href="https://wa.me/91${s.phone}?text=${encodeURIComponent(text)}">${label}</a>`;
+};
+const chips = () => `<div class="chips">${t("b").map((n,i) =>
+  `<button class="${i===batch?"":"light"}" onclick="batch=${i};editId=null;delId=null;render()">${n}</button>`).join("")}</div>`;
+const empty = () => `<div class="card muted">${t("none")}</div>`;
+
+// join se aaj tak kitne mahine pure hue
+const daysIn = (y,m) => new Date(y, m, 0).getDate();
+function monthsDone(join){
+  const [y1,m1,d1] = join.split("-").map(Number), [y2,m2,d2] = today().split("-").map(Number);
+  let n = (y2-y1)*12 + m2 - m1;
+  if (d2 < Math.min(d1, daysIn(y2,m2))) n--;
+  return Math.max(0, n);
+}
+function nextFee(join){
+  const [y,m,d] = join.split("-").map(Number);
+  const x = new Date(y, m - 1 + monthsDone(join) + 1, 1);
+  const yy = x.getFullYear(), mm = x.getMonth() + 1;
+  return `${yy}-${String(mm).padStart(2,"0")}-${String(Math.min(d, daysIn(yy,mm))).padStart(2,"0")}`;
+}
+// Har pura mahina hone par fees apne aap judti hai
+function autoFees(){
+  let changed = false;
+  db.list.forEach(s => {
+    if (!s.join) return;
+    const n = monthsDone(s.join);
+    if (n > s.months) { s.due += (n - s.months) * s.fee; s.months = n; changed = true; }
+  });
+  if (changed) store();
+}
+
+function students(){
+  const s = find(editId) || {batch};
+  return `<div class="card">
+    <input id="n" placeholder="${t("name")}" value="${esc(s.name)}">
+    <input id="f" placeholder="${t("father")}" value="${esc(s.father)}">
+    <input id="ph" type="tel" placeholder="${t("phone")}" value="${esc(s.phone)}">
+    <select id="bt">${t("b").map((n,i) => `<option value="${i}" ${i===s.batch?"selected":""}>${n}</option>`).join("")}</select>
+    <input id="fee" type="number" min="0" placeholder="${t("fee")}" value="${esc(s.fee)}">
+    <div class="muted">${t("join")}</div>
+    <input id="jd" type="date" max="${today()}" value="${esc(s.join || (editId ? "" : today()))}">
+    <div class="muted">${t("old")}</div>
+    <input id="od" type="number" min="0" value="${esc(s.due || 0)}">
+    <button class="full" onclick="saveStudent()">${editId ? t("save") : t("add")}</button></div>` +
+    chips() + (inBatch().map(x => `<div class="card row"><div><b>${esc(x.name)}</b>
+      <div class="muted">${esc(x.father)} · ${x.phone}</div></div><div>
+      <button class="light" onclick="editId=${x.id};render();scrollTo(0,0)">${t("edit")}</button>
+      <button class="del" onclick="removeStudent(${x.id})">${delId === x.id ? t("sure") : t("del")}</button></div></div>`).join("") || empty());
+}
+function saveStudent(){
+  const name = $("n").value.trim();
+  let phone = $("ph").value.replace(/\D/g,"");
+  if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
+  if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
+  if (!name || phone.length !== 10) return alert(t("bad"));
+  let s = find(editId);
+  if (!s) { s = {id:Date.now(), due:0, att:{}, sabaq:[]}; db.list.push(s); }
+  const join = $("jd").value;
+  // Purane mahino ki fees apne aap nahi judegi
+  if (join !== s.join) s.months = join ? monthsDone(join) : 0;
+  s.join = join; s.due = Math.max(0, +$("od").value || 0);
+  Object.assign(s, {name, phone, father:$("f").value.trim(), batch:+$("bt").value, fee:Math.max(0, +$("fee").value || 0)});
+  batch = s.batch; editId = null; store(); render();
+}
+function removeStudent(id){
+  // confirm() kuch apps mein kaam nahi karta, isliye do baar dabana
+  if (delId !== id) { delId = id; render(); return; }
+  delId = null;
+  db.list = db.list.filter(s => s.id !== id);
+  if (editId === id) editId = null;
+  store(); render();
+}
+
+const key = () => today() + "-" + batch;
+const percent = s => {
+  const all = Object.values(s.att);
+  return all.length ? Math.round(all.filter(v => v === "p").length * 100 / all.length) + "%" : "-";
+};
+function attendance(){
+  return chips() + `<p><b>${today()}</b></p>` + (inBatch().map(s => {
+    const m = s.att[key()];
+    return `<div class="card row"><div><b>${esc(s.name)}</b><div class="muted">${percent(s)}</div></div><div>
+      <button class="${m==="p"?"p":"light"}" onclick="mark(${s.id},'p')">${t("p")}</button>
+      <button class="${m==="a"?"a":"light"}" onclick="mark(${s.id},'a')">${t("a")}</button></div>
+      ${m==="a" ? wa(s, `${s.name} ${t("absentMsg")} (${today()}, ${t("b")[batch]})`, t("alert")) : ""}</div>`;
+  }).join("") || empty());
+}
+function mark(id,v){ find(id).att[key()] = v; store(); render(); }
+
+function sabaq(){
+  return chips() + (inBatch().map(s => {
+    const last = s.sabaq[s.sabaq.length - 1];
+    return `<div class="card"><b>${esc(s.name)}</b>
+      <input id="l${s.id}" placeholder="${t("lesson")}">
+      <input id="m${s.id}" type="number" min="0" max="10" placeholder="${t("marks")}">
+      <div class="row"><button onclick="saveSabaq(${s.id})">${t("save")}</button>
+      ${last ? wa(s, `${s.name}\n${last.date}: ${last.lesson} ${last.marks !== "" ? "(" + last.marks + "/10)" : ""}\n${t("attLabel")}: ${percent(s)}`, t("send")) : ""}</div>
+      ${s.sabaq.slice(-6).reverse().map(x =>
+        `<div class="muted">${x.date} · ${esc(x.lesson)} ${x.marks !== "" ? "· " + x.marks + "/10" : ""}</div>`).join("")}</div>`;
+  }).join("") || empty());
+}
+function saveSabaq(id){
+  const lesson = $("l"+id).value.trim();
+  let marks = $("m"+id).value;
+  if (!lesson) return $("l"+id).focus();
+  if (marks !== "") marks = Math.min(10, Math.max(0, +marks));
+  find(id).sabaq.push({date:today(), lesson, marks});
+  store(); render();
+}
+
+function fees(){
+  const total = db.list.reduce((n,s) => n + s.due, 0);
+  return `<div class="card">${t("due")}: <span class="red">₹${total}</span></div>` +
+    ([...db.list].sort((x,y) => y.due - x.due).map(s => `<div class="card"><div class="row"><b>${esc(s.name)}</b>
+      <span class="${s.due?"red":"muted"}">₹${s.due}</span></div>
+      <div class="muted">${s.join ? `${t("join")}: ${esc(s.join)} · ${t("next")}: ${nextFee(s.join)}` : t("nojoin")}</div>
+      <input id="g${s.id}" type="number" min="1" placeholder="${t("got")}">
+      <div class="row"><button onclick="pay(${s.id})">${t("paid")}</button>
+      ${s.due ? wa(s, `${s.name} ${t("feeMsg")}: ₹${s.due}`, t("remind")) : ""}</div></div>`).join("") || empty());
+}
+function pay(id){
+  const s = find(id), amount = +$("g"+id).value;
+  if (amount > 0) { s.due = Math.max(0, s.due - amount); store(); render(); }
+}
+
+let group = -1, note = {src:"", en:"", hi:"", ur:"", dua:""}, busy = false, trError = "";
+// [English, Hindi, Urdu]
+const ready = [
+  ["Tomorrow the class is closed.", "कल मकतब की छुट्टी रहेगी।", "کل مکتب کی چھٹی رہے گی۔"],
+  ["Please send your child to class on time.", "बराए मेहरबानी बच्चे को वक़्त पर भेजें।", "براہ کرم بچے کو وقت پر بھیجیں۔"],
+  ["Please pay the pending fees.", "बराए मेहरबानी बाक़ी फ़ीस जमा करें।", "براہ کرم باقی فیس جمع کریں۔"],
+  ["There is a parents' meeting tomorrow. Please attend.", "कल वालिदैन की मीटिंग है। ज़रूर तशरीफ़ लाएँ।", "کل والدین کی میٹنگ ہے۔ ضرور تشریف لائیں۔"]
+];
+const fullNote = () => [note.en, note.hi, note.ur, note.dua].map(x => x.trim()).filter(Boolean).join("\n\n");
+function useReady(i){
+  if (i === "") return;
+  note.src = "";
+  [note.en, note.hi, note.ur] = ready[i];
+  render();
+}
+const duas = [
+  "رَّبِّ زِدْنِي عِلْمًا (طه 114)",
+  "رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي (طه 25-26)",
+  "رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا (الإسراء 24)"
+];
+function notify(){
+  const list = db.list.filter(s => group < 0 || s.batch === group);
+  return `<div class="card"><select onchange="addDua(this.value)"><option value="">${t("dua")}</option>
+    ${duas.map((d,i) => `<option value="${i}">${d}</option>`).join("")}</select>
+    <select onchange="useReady(this.value)"><option value="">${t("ready")}</option>
+    ${ready.map((r,i) => `<option value="${i}">${r[db.lang === "hi" ? 1 : db.lang === "ur" ? 2 : 0]}</option>`).join("")}</select>
+    <textarea rows="3" dir="auto" placeholder="${t("src")}" oninput="typed(this.value)">${esc(note.src)}</textarea>
+    <button class="full" onclick="translateAll()">${busy ? t("wait") : t("tr")}</button>
+    ${trError ? `<div class="red">${t("fail")}<br><small>${esc(trError)}</small></div>` : ""}
+    <div class="muted">${t("check")}</div>
+    ${[["en","English"],["hi","हिन्दी"],["ur","اردو"],["dua","دعا / Dua"]].map(([k,n]) =>
+      `<textarea id="x${k}" rows="3" dir="auto" placeholder="${n}" oninput="note.${k}=this.value">${esc(note[k])}</textarea>`).join("")}
+    <select onchange="group=+this.value;render()"><option value="-1">${t("all")}</option>
+    ${t("b").map((n,i) => `<option value="${i}" ${i===group?"selected":""}>${n}</option>`).join("")}</select>
+    <a class="btn wa full" style="text-align:center" target="_blank" href="#" onclick="return sendNote(this)">${t("whole")}</a></div>` +
+    (list.map(s => `<div class="card row"><b>${esc(s.name)}</b>
+      <a class="btn wa" target="_blank" href="#" onclick="return sendNote(this,${s.id})">${t("go")}</a></div>`).join("") || empty());
+}
+// Naya likhne par purana anuvaad hata do
+function typed(v){
+  note.src = v;
+  ["en","hi","ur"].forEach(k => { note[k] = ""; $("x"+k).value = ""; });
+}
+// MyMemory ek baar mein 500 byte tak leta hai
+function pieces(text){
+  const out = [""], size = x => new TextEncoder().encode(x).length;
+  text.split(/\s+/).forEach(w => {
+    const next = out[out.length-1] ? out[out.length-1] + " " + w : w;
+    if (size(next) > 450 && out[out.length-1]) out.push(w); else out[out.length-1] = next;
+  });
+  return out;
+}
+// Pehle Google (unofficial link), na chale to MyMemory
+async function translate(text, from, to){
+  try {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`);
+    if (!r.ok) throw new Error("Google " + r.status);
+    const d = await r.json();
+    return d[0].map(x => x[0]).join("");
+  } catch(e) { return myMemory(text, from, to); }
+}
+async function myMemory(text, from, to){
+  const done = [];
+  for (const q of pieces(text)) {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${from}|${to}`);
+    const d = await r.json();
+    const out = d.responseData && d.responseData.translatedText;
+    if (+d.responseStatus !== 200 || !out || out.includes("MYMEMORY WARNING")) throw new Error("MyMemory " + d.responseStatus);
+    done.push(out);
+  }
+  return done.join(" ");
+}
+async function translateAll(){
+  const text = note.src.trim();
+  if (busy) return;
+  if (!text) return alert(t("blank"));
+  const from = /[\u0900-\u097F]/.test(text) ? "hi" : /[\u0600-\u06FF]/.test(text) ? "ur" : "en";
+  busy = true; trError = ""; render();
+  try {
+    const result = {[from]: text};
+    for (const to of ["en","hi","ur"]) if (to !== from) result[to] = await translate(text, from, to);
+    // Beech mein message badal gaya ho to purana anuvaad mat lagao
+    if (note.src.trim() === text) Object.assign(note, result);
+  } catch(e) { trError = e.message || String(e); }
+  busy = false;
+  if (tab === 4) render();
+}
+function addDua(i){
+  if (i === "") return;
+  note.dua = (note.dua ? note.dua + "\n" : "") + duas[i];
+  render();
+}
+// id na ho to WhatsApp mein group ya broadcast list khud chunni hoti hai
+function sendNote(link,id){
+  if (note.src.trim() && !(note.en || note.hi || note.ur)) { alert(t("first")); return false; }
+  if (!fullNote()) { alert(t("blank")); return false; }
+  const text = `${t("salam")}\n${fullNote()}\n- ${db.name || "تفہیم القرآن"}`;
+  link.href = `https://wa.me/${id ? "91" + find(id).phone : ""}?text=${encodeURIComponent(text)}`;
+  if (id) link.textContent = t("sent");
+  return true;
+}
+
+let aboutEdit = false;
+const aboutKeys = ["hname","edu","exp","timing","addr","contact","more"];
+function about(){
+  const a = db.about || {};
+  if (aboutEdit || !a.hname) return `<div class="card"><b>${t("about")}</b>
+    ${aboutKeys.map(k => k === "more"
+      ? `<textarea id="ab_${k}" rows="4" dir="auto" placeholder="${t(k)}">${esc(a[k])}</textarea>`
+      : `<input id="ab_${k}" dir="auto" placeholder="${t(k)}" value="${esc(a[k])}">`).join("")}
+    <button class="full" onclick="saveAbout()">${t("save")}</button></div>`;
+  const text = `${db.name || "تفہیم القرآن"}\n` + aboutKeys.filter(k => a[k]).map(k => `${t(k)}: ${a[k]}`).join("\n");
+  return `<div class="card" style="text-align:center"><div style="font-size:44px">🕌</div>
+    <h2 dir="auto">${esc(a.hname)}</h2></div>` +
+    aboutKeys.slice(1).filter(k => a[k]).map(k => `<div class="card"><div class="muted">${t(k)}</div>
+      <div dir="auto" style="white-space:pre-wrap">${esc(a[k])}</div></div>`).join("") +
+    `<a class="btn wa full" style="text-align:center" target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">${t("share")}</a>
+    <button class="full light" onclick="aboutEdit=true;render()">${t("edit")}</button>`;
+}
+function saveAbout(){
+  db.about = {};
+  aboutKeys.forEach(k => db.about[k] = $("ab_"+k).value.trim());
+  aboutEdit = false; store(); render();
+}
+
+function settings(){
+  return `<div class="card">${t("lang")}
+    <select onchange="db.lang=this.value;store();render()">
+      ${[["en","English"],["hi","हिन्दी"],["ur","اردو"]].map(([v,n]) =>
+        `<option value="${v}" ${v===db.lang?"selected":""}>${n}</option>`).join("")}</select>
+    ${t("mname")}<input value="${esc(db.name)}" onchange="db.name=this.value.trim();store();render()"></div>
+    <div class="card"><div class="muted">${t("bhint")}</div>
+    <textarea id="bk" rows="5"></textarea>
+    <button class="full" onclick="$('bk').value=JSON.stringify(db);$('bk').select()">${t("backup")}</button>
+    <button class="full light" onclick="restore()">${t("restore")}</button></div>`;
+}
+function restore(){
+  try {
+    const d = JSON.parse($("bk").value);
+    if (!L[d.lang] || !Array.isArray(d.list) ||
+        !d.list.every(s => Number.isInteger(s.id) && /^\d{10}$/.test(s.phone) && s.att && Array.isArray(s.sabaq) && Number.isFinite(s.due))) throw 0;
+    db = d; store(); render(); alert(t("saved"));
+  } catch(e) { alert(t("error")); }
+}
+
+const pages = [["students",students],["att",attendance],["sabaq",sabaq],["fees",fees],["notify",notify],["settings",settings],["about",about]];
+function render(){
+  autoFees();
+  const owing = db.list.filter(s => s.due > 0).length;
+  document.documentElement.lang = db.lang;
+  document.documentElement.dir = db.lang === "ur" ? "rtl" : "ltr";
+  $("title").textContent = db.name || "تفہیم القرآن";
+  $("app").innerHTML = (storageOK ? "" : `<p class="red">${t("nosave")}</p>`) +
+    (owing && tab !== 3 ? `<button class="full del" onclick="tab=3;render()">🔔 ${owing} ${t("bell")}</button>` : "") + pages[tab][1]();
+  $("aboutBtn").textContent = "ℹ️ " + t("about");
+  $("nav").innerHTML = pages.slice(0,6).map((p,i) =>
+    `<button class="${i===tab?"on":""}" onclick="tab=${i};editId=null;delId=null;render()">${t(p[0])}</button>`).join("");
+}
+render();
+</script>
+</body>
+</html>
